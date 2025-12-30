@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Typewriter Effect</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+
+            /* Brick Wall Background */
+            background-color: #1a1a1a;
+
+            /* BACKGROUND EXPLANATION: 
+               multiple images ka use karke hum scene create kar rahe hain.
+               1. Radial Gradient: Kinaro ko dark karta hai (Vignette effect).
+               2-5. Linear Gradients: Ye patterns mil kar eent (brick) ki diwar banate hain.
+            */
+            background-image:
+                /* Vignette to darken edges */
+                radial-gradient(circle at center, transparent 0%, #000 90%),
+                /* Brick Pattern */
+                linear-gradient(335deg, #0d0d0d 23px, transparent 23px),
+                linear-gradient(155deg, #0d0d0d 23px, transparent 23px),
+                linear-gradient(335deg, #0d0d0d 23px, transparent 23px),
+                linear-gradient(155deg, #0d0d0d 23px, transparent 23px);
+            background-size: 100% 100%, 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+            background-position: 0 0, 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+        }
+
+        #text-container {
+            font-size: 4rem;
+            font-weight: bold;
+            display: flex;
+            flex-wrap: wrap;
+            /* Handle smaller screens gracefully */
+            justify-content: center;
+        }
+
+        .letter {
+            opacity: 0;
+            /* Shuru mein invisible rahega (Hidden initially) */
+            display: inline-block;
+            color: #fff;
+
+            /* NEON GLOW LOGIC:
+               Text-shadow multiple layers mein hai.
+               - White shadows (0-10px): Neon tube ka "hot core" (safed hissa).
+               - Colored shadows (20-40px): Neon light ka faila hua glow (pink/purple).
+            */
+            text-shadow:
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 20px #ff00de,
+                0 0 30px #ff00de,
+                0 0 40px #ff00de;
+        }
+
+        /* The animation that plays once the letter appears */
+        .flicker-pulse {
+            animation:
+                fadeIn 0.1s forwards,
+                pulsate 1.5s infinite alternate;
+        }
+
+        /* Simple fade in to make it visible */
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* The breathing/pulsing neon effect */
+        @keyframes pulsate {
+            0% {
+                text-shadow:
+                    0 0 2px #fff,
+                    0 0 4px #fff,
+                    0 0 6px #ff00de,
+                    0 0 10px #ff00de,
+                    0 0 40px #ff00de,
+                    0 0 80px #ff00de;
+            }
+
+            100% {
+                text-shadow:
+                    0 0 4px #fff,
+                    0 0 10px #fff,
+                    0 0 18px #ff00de,
+                    0 0 30px #ff00de,
+                    0 0 70px #ff00de,
+                    0 0 120px #ff00de;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="text-container"></div>
+
+    <script>
+        // DOMContentLoaded: Script tab chalega jab poora HTML load ho jayega
+        document.addEventListener('DOMContentLoaded', () => {
+            const text = "Hello World!";
+            const container = document.getElementById('text-container');
+
+            // [...text]: String ko array mein badalta hai ['H','e','l','l','o'...]
+            // forEach: Har ek letter ke liye yeh code chalega
+            [...text].forEach((char, index) => {
+                const span = document.createElement('span');
+
+                // Agar space (' ') hai to '\u00A0' (Non-breaking space) use karein
+                // taaki gap dikhai de.
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                span.className = 'letter';
+
+                // Span ko screen par add karein
+                container.appendChild(span);
+
+                // SEQUENTIAL TIMING (Typewriter Effect):
+                // Index 0 (H): 0 * 150 = 0ms delay (Turant)
+                // Index 1 (e): 1 * 150 = 150ms delay
+                // Index 2 (l): 2 * 150 = 300ms delay...
+                const delay = index * 150;
+
+                // setTimeout: 'delay' time ke baad animation wali class add karta hai
+                setTimeout(() => {
+                    span.classList.add('flicker-pulse');
+                }, delay);
+            });
+        });
+    </script>
+</body>
+
+</html>
