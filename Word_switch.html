@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Switch Sentences</title>
+    <style>
+        /* --- 1. Global Styles & Background --- */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;700&display=swap');
+
+        /* --- HIDE SCROLLBAR LOGIC --- */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        html,
+        body {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            /* Modern deep gradient background */
+            background-image: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Container for the sentences */
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            width: 100%;
+            max-width: 900px;
+            padding: 4rem 2rem;
+        }
+
+        /* --- Sentence Styles --- */
+        .sentence {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            line-height: 1.4;
+        }
+
+        /* Wrapper for the dynamic word */
+        .word-wrapper {
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 1.4em;
+            white-space: nowrap;
+            transition: width 0.3s ease;
+        }
+
+        /* Accent Colors */
+        .color-1 {
+            color: #38bdf8;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Blue */
+        .color-2 {
+            color: #f472b6;
+            text-shadow: 0 0 20px rgba(244, 114, 182, 0.3);
+        }
+
+        /* Pink */
+        .color-3 {
+            color: #4ade80;
+            text-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+        }
+
+        /* Green */
+        .color-4 {
+            color: #facc15;
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.3);
+        }
+
+        /* Yellow */
+        .color-5 {
+            color: #a78bfa;
+            text-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        /* Purple */
+        .color-6 {
+            color: #fb923c;
+            text-shadow: 0 0 20px rgba(251, 146, 60, 0.3);
+        }
+
+        /* Orange */
+        .color-7 {
+            color: #2dd4bf;
+            text-shadow: 0 0 20px rgba(45, 212, 191, 0.3);
+        }
+
+        /* Teal */
+        .color-8 {
+            color: #818cf8;
+            text-shadow: 0 0 20px rgba(129, 140, 248, 0.3);
+        }
+
+        /* Indigo */
+        .color-9 {
+            color: #f43f5e;
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+        }
+
+        /* Rose */
+        .color-10 {
+            color: #22d3ee;
+            text-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+        }
+
+        /* Cyan */
+
+        /* 1: BLUR FADE */
+        .blur-word {
+            display: inline-block;
+            transition: all 0.5s ease-in-out;
+            opacity: 1;
+            filter: blur(0);
+            transform: scale(1);
+        }
+
+        .blur-word.out {
+            opacity: 0;
+            filter: blur(15px);
+            transform: scale(0.9) translateX(-10px);
+        }
+
+        /* 2: SLIDE UP */
+        .slide-container {
+            overflow: hidden;
+            display: inline-flex;
+            vertical-align: bottom;
+            align-items: flex-start;
+        }
+
+        .slide-word {
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            transform: translateY(0);
+        }
+
+        .slide-word.out {
+            transform: translateY(-150%);
+        }
+
+        .slide-word.initial {
+            transform: translateY(150%);
+        }
+
+        /* 3: 3D FLIP */
+        .flip-container {
+            perspective: 1000px;
+        }
+
+        .flip-word {
+            display: inline-block;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.4s;
+            transform-origin: center bottom;
+            transform: rotateX(0deg);
+            opacity: 1;
+            backface-visibility: hidden;
+        }
+
+        .flip-word.out {
+            transform: rotateX(90deg);
+            opacity: 0;
+        }
+
+        /* 4: SIDE SLIDE */
+        .push-container {
+            overflow: hidden;
+            display: inline-flex;
+        }
+
+        .push-word {
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.3s;
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .push-word.out {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        .push-word.initial {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        /* 5: CINEMATIC EXPAND */
+        .cinematic-word {
+            display: inline-block;
+            transition: all 0.6s ease;
+            opacity: 1;
+            letter-spacing: normal;
+            filter: blur(0);
+        }
+
+        .cinematic-word.out {
+            opacity: 0;
+            letter-spacing: 0.5em;
+            filter: blur(5px);
+        }
+
+        .cinematic-word.initial {
+            opacity: 0;
+            letter-spacing: -0.2em;
+            filter: blur(5px);
+            transition: none;
+        }
+
+        /* 6: ELASTIC POP */
+        .pop-word {
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s;
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .pop-word.out {
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.3s ease-in, opacity 0.3s;
+        }
+
+        /* 7: SKEW SLIDE */
+        .skew-container {
+            overflow: hidden;
+            display: inline-flex;
+        }
+
+        .skew-word {
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+            transform: skewX(0deg) translateX(0);
+            opacity: 1;
+        }
+
+        .skew-word.out {
+            transform: skewX(20deg) translateX(150%);
+            opacity: 0;
+        }
+
+        .skew-word.initial {
+            transform: skewX(-20deg) translateX(-150%);
+            opacity: 0;
+        }
+
+        /* 8: SPIN REVEAL */
+        .spin-word {
+            display: inline-block;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .spin-word.out {
+            transform: rotate(-180deg) scale(0);
+            opacity: 0;
+        }
+
+        /* 9: BLURRY ZOOM */
+        .zoom-word {
+            display: inline-block;
+            transition: transform 0.5s ease-out, filter 0.5s ease-out, opacity 0.5s;
+            transform: scale(1);
+            filter: blur(0);
+            opacity: 1;
+        }
+
+        .zoom-word.out {
+            transform: scale(2);
+            filter: blur(10px);
+            opacity: 0;
+            transition: transform 0.3s ease-in, opacity 0.3s;
+        }
+
+        .zoom-word.initial {
+            transform: scale(2);
+            filter: blur(10px);
+            opacity: 0;
+        }
+
+        /* --- 10: DROP IN (New - Upar se) --- */
+        .drop-container {
+            overflow: hidden;
+            display: inline-flex;
+            vertical-align: bottom;
+            align-items: flex-start;
+        }
+
+        .drop-word {
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            /* Bouncy drop */
+            transform: translateY(0);
+        }
+
+        .drop-word.out {
+            transform: translateY(150%);
+        }
+
+        /* Falls down */
+        .drop-word.initial {
+            transform: translateY(-150%);
+        }
+
+        /* Starts above */
+
+
+        /* Mobile adjustment */
+        @media (max-width: 600px) {
+            .sentence {
+                font-size: 1.4rem;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- 1: Blur Fade -->
+        <div class="sentence">
+            <span>We are currently</span>
+            <div class="word-wrapper color-1">
+                <span id="word1" class="blur-word">Creative</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 2: Slide Up -->
+        <div class="sentence">
+            <span>Our mission is</span>
+            <div class="word-wrapper slide-container color-2">
+                <span id="word2" class="slide-word">Software</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 3: 3D Flip -->
+        <div class="sentence">
+            <span>Every day we love</span>
+            <div class="word-wrapper flip-container color-3">
+                <span id="word3" class="flip-word">Coding</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 4: Side Slide -->
+        <div class="sentence">
+            <span>We deliver</span>
+            <div class="word-wrapper push-container color-4">
+                <span id="word4" class="push-word">Results</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 5: Cinematic Expand -->
+        <div class="sentence">
+            <span>Experience the</span>
+            <div class="word-wrapper color-5">
+                <span id="word5" class="cinematic-word">Magic</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 6: Elastic Pop -->
+        <div class="sentence">
+            <span>We make it</span>
+            <div class="word-wrapper color-6">
+                <span id="word6" class="pop-word">Simple</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 7: Skew Slide -->
+        <div class="sentence">
+            <span>Built for</span>
+            <div class="word-wrapper skew-container color-7">
+                <span id="word7" class="skew-word">Speed</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 8: Spin Reveal -->
+        <div class="sentence">
+            <span>Design that</span>
+            <div class="word-wrapper color-8">
+                <span id="word8" class="spin-word">Twists</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 9: Blurry Zoom -->
+        <div class="sentence">
+            <span>Focus on</span>
+            <div class="word-wrapper color-9">
+                <span id="word9" class="zoom-word">Detail</span>
+            </div>
+            <span>.</span>
+        </div>
+
+        <!-- 10: Drop In (New) -->
+        <div class="sentence">
+            <span>Ideas from</span>
+            <div class="word-wrapper drop-container color-10">
+                <span id="word10" class="drop-word">Above</span>
+            </div>
+            <span>.</span>
+        </div>
+
+    </div>
+
+    <script>
+        // Data sets
+        const words1 = ["Creative", "Fast", "Reliable", "Smart"];
+        const words2 = ["Software", "Websites", "Solutions", "Future"];
+        const words3 = ["Coding", "Design", "Innovation", "Coffee"];
+        const words4 = ["Results", "Quality", "Speed", "Growth"];
+        const words5 = ["Magic", "Power", "Beauty", "Vision"];
+        const words6 = ["Simple", "Fun", "Easy", "Bold"];
+        const words7 = ["Speed", "Scale", "Impact", "Users"];
+        const words8 = ["Twists", "Turns", "Spins", "Flows"];
+        const words9 = ["Detail", "Clarity", "Focus", "Depth"];
+        const words10 = ["Above", "Heaven", "The Sky", "Top"];
+
+        // --- Helper: Calculate Max Width ---
+        function setFixedWidth(elementId, words) {
+            const element = document.getElementById(elementId);
+            const wrapper = element.parentElement;
+
+            const tempSpan = document.createElement("span");
+            tempSpan.style.visibility = "hidden";
+            tempSpan.style.position = "absolute";
+            tempSpan.style.whiteSpace = "nowrap";
+
+            const styles = window.getComputedStyle(element);
+            tempSpan.style.fontFamily = styles.fontFamily;
+            tempSpan.style.fontSize = styles.fontSize;
+            tempSpan.style.fontWeight = styles.fontWeight;
+            tempSpan.style.letterSpacing = styles.letterSpacing;
+
+            document.body.appendChild(tempSpan);
+
+            let maxWidth = 0;
+            words.forEach(word => {
+                tempSpan.textContent = word;
+                const width = tempSpan.getBoundingClientRect().width;
+                if (width > maxWidth) maxWidth = width;
+            });
+
+            document.body.removeChild(tempSpan);
+            wrapper.style.width = (maxWidth + 15) + "px";
+        }
+
+        // 1. Blur
+        function startBlurAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { index = (index + 1) % words.length; el.textContent = words[index]; el.classList.remove('out'); }, 500); }, 2500);
+        }
+        // 2. Slide Up
+        function startSlideAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { el.style.transition = 'none'; el.classList.add('initial'); el.classList.remove('out'); index = (index + 1) % words.length; el.textContent = words[index]; void el.offsetWidth; el.style.transition = 'transform 0.5s cubic-bezier(0.19, 1, 0.22, 1)'; el.classList.remove('initial'); }, 500); }, 2500);
+        }
+        // 3. Flip
+        function startFlipAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { index = (index + 1) % words.length; el.textContent = words[index]; el.classList.remove('out'); }, 600); }, 2500);
+        }
+        // 4. Push
+        function startPushAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { el.style.transition = 'none'; el.classList.add('initial'); el.classList.remove('out'); index = (index + 1) % words.length; el.textContent = words[index]; void el.offsetWidth; el.style.transition = 'transform 0.5s cubic-bezier(0.7, 0, 0.3, 1)'; el.classList.remove('initial'); }, 500); }, 2500);
+        }
+        // 5. Cinematic
+        function startCinematicAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { index = (index + 1) % words.length; el.textContent = words[index]; el.classList.remove('out'); }, 600); }, 2500);
+        }
+        // 6. Pop
+        function startPopAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { index = (index + 1) % words.length; el.textContent = words[index]; el.classList.remove('out'); }, 500); }, 2500);
+        }
+        // 7. Skew
+        function startSkewAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { el.style.transition = 'none'; el.classList.add('initial'); el.classList.remove('out'); index = (index + 1) % words.length; el.textContent = words[index]; void el.offsetWidth; el.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s'; el.classList.remove('initial'); }, 500); }, 2500);
+        }
+        // 8. Spin
+        function startSpinAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { index = (index + 1) % words.length; el.textContent = words[index]; el.classList.remove('out'); }, 600); }, 2500);
+        }
+        // 9. Zoom
+        function startZoomAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => { el.classList.add('out'); setTimeout(() => { el.style.transition = 'none'; el.classList.add('initial'); el.classList.remove('out'); index = (index + 1) % words.length; el.textContent = words[index]; void el.offsetWidth; el.style.transition = 'transform 0.5s ease-out, filter 0.5s ease-out, opacity 0.5s'; el.classList.remove('initial'); }, 500); }, 2500);
+        }
+
+        // --- 10. Drop Animation (New - Upar se) ---
+        function startDropAnimation(elementId, words) {
+            let index = 0; const el = document.getElementById(elementId);
+            setInterval(() => {
+                // Step 1: Drop down (Exit)
+                el.classList.add('out');
+
+                setTimeout(() => {
+                    // Step 2: Instant Move to Top
+                    el.style.transition = 'none';
+                    el.classList.add('initial');
+                    el.classList.remove('out');
+
+                    // Change Text
+                    index = (index + 1) % words.length;
+                    el.textContent = words[index];
+
+                    void el.offsetWidth; // Reflow
+
+                    // Step 3: Drop in from Top
+                    el.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    el.classList.remove('initial');
+                }, 500);
+            }, 2500);
+        }
+
+        // Initialize
+        document.fonts.ready.then(() => {
+            // Set widths
+            setFixedWidth('word1', words1);
+            setFixedWidth('word2', words2);
+            setFixedWidth('word3', words3);
+            setFixedWidth('word4', words4);
+            setFixedWidth('word5', words5);
+            setFixedWidth('word6', words6);
+            setFixedWidth('word7', words7);
+            setFixedWidth('word8', words8);
+            setFixedWidth('word9', words9);
+            setFixedWidth('word10', words10);
+
+            // Staggered starts
+            startBlurAnimation('word1', words1);
+            setTimeout(() => startSlideAnimation('word2', words2), 300);
+            setTimeout(() => startFlipAnimation('word3', words3), 600);
+            setTimeout(() => startPushAnimation('word4', words4), 900);
+            setTimeout(() => startCinematicAnimation('word5', words5), 1200);
+            setTimeout(() => startPopAnimation('word6', words6), 1500);
+            setTimeout(() => startSkewAnimation('word7', words7), 1800);
+            setTimeout(() => startSpinAnimation('word8', words8), 2100);
+            setTimeout(() => startZoomAnimation('word9', words9), 2400);
+            setTimeout(() => startDropAnimation('word10', words10), 2700);
+        });
+    </script>
+</body>
+
+</html>
